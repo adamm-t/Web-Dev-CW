@@ -1,0 +1,61 @@
+const { db } = require('../db');
+
+// Check whether a lecturer is assigned to a course.
+const lecturerHasCourse = async (lecturerId, courseId) => {
+    const query = 'SELECT ID FROM COURSE_LECTURERS WHERE LECTURER_ID = ? AND COURSE_ID = ?';
+    const [assignments] = await db.query(query, [lecturerId, courseId]);
+    return assignments.length > 0;
+};
+
+// Check whether a student is enrolled on a course.
+const studentHasCourse = async (studentId, courseId) => {
+    const query = 'SELECT ID FROM ENROLMENTS WHERE STUDENT_ID = ? AND COURSE_ID = ?';
+    const [enrolments] = await db.query(query, [studentId, courseId]);
+    return enrolments.length > 0;
+};
+
+// Save a published assignment or project.
+const createCoursework = async (courseId, lecturerId, title, instructions, type, deadline) => {
+    const query = `
+        INSERT INTO COURSEWORK (COURSE_ID, LECTURER_ID, TITLE, INSTRUCTIONS, TYPE, DEADLINE)
+        VALUES (?, ?, ?, ?, ?, ?)
+    `;
+    const values = [courseId, lecturerId, title, instructions, type, deadline];
+    const [result] = await db.query(query, values);
+    return result.insertId;
+};
+
+// Find the published coursework in one course.
+const getCourseworkByCourse = async (courseId) => {
+    const query = `
+        SELECT ID, COURSE_ID, LECTURER_ID, TITLE, INSTRUCTIONS, TYPE, DEADLINE, CREATED_AT
+        FROM COURSEWORK
+        WHERE COURSE_ID = ?
+        ORDER BY DEADLINE
+    `;
+    const [coursework] = await db.query(query, [courseId]);
+    return coursework;
+};
+
+// Find coursework created by a lecturer in courses they still teach.
+const getLecturerCoursework = async (lecturerId) => {
+    const query = `
+        SELECT COURSEWORK.ID, COURSEWORK.COURSE_ID, COURSEWORK.LECTURER_ID,
+               COURSEWORK.TITLE, COURSEWORK.INSTRUCTIONS, COURSEWORK.TYPE,
+               COURSEWORK.DEADLINE, COURSEWORK.CREATED_AT
+        FROM COURSEWORK
+        JOIN COURSE_LECTURERS ON COURSEWORK.COURSE_ID = COURSE_LECTURERS.COURSE_ID
+        WHERE COURSEWORK.LECTURER_ID = ? AND COURSE_LECTURERS.LECTURER_ID = ?
+        ORDER BY COURSEWORK.DEADLINE
+    `;
+    const [coursework] = await db.query(query, [lecturerId, lecturerId]);
+    return coursework;
+};
+
+module.exports = {
+    lecturerHasCourse,
+    studentHasCourse,
+    createCoursework,
+    getCourseworkByCourse,
+    getLecturerCoursework
+};

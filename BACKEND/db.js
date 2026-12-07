@@ -49,10 +49,26 @@ const createLecturerCourseTable = `CREATE TABLE IF NOT EXISTS COURSE_LECTURERS (
     );
 `;
 
+// Save coursework published by lecturers for a course.
+const createCourseworkTable = `CREATE TABLE IF NOT EXISTS COURSEWORK (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        COURSE_ID INT NOT NULL,
+        LECTURER_ID INT NOT NULL,
+        TITLE VARCHAR(150) NOT NULL,
+        INSTRUCTIONS TEXT NOT NULL,
+        TYPE ENUM('assignment', 'project') NOT NULL,
+        DEADLINE DATETIME NOT NULL,
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (COURSE_ID) REFERENCES COURSES(ID) ON DELETE CASCADE,
+        FOREIGN KEY (LECTURER_ID) REFERENCES USERS(ID)
+    );
+`;
+
 module.exports = {
     db,
     createUserTable,
     createCourseTable,
     createEnrolmentTable,
-    createLecturerCourseTable
+    createLecturerCourseTable,
+    createCourseworkTable
 };
