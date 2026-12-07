@@ -8,6 +8,14 @@ const isValidEmail = (email) => {
     return typeof email === 'string' && emailRegex.test(email);
 };
 
+// Student emails use initials, three digits, and the university domain.
+const validateStudentEmail = (email) => {
+    if (!/^[a-z]+\d{3}@abc\.edu\.eg$/i.test(email)) {
+        return 'Use your initials and three digits, for example AT000@abc.edu.eg';
+    }
+    return null;
+};
+
 const isStrongPassword = (password) => {
     if (typeof password !== 'string') return false;
 
@@ -45,5 +53,6 @@ module.exports = {
     isStrongPassword,
     validateRequired,
     validateEmail,
+    validateStudentEmail,
     validatePassword
 };

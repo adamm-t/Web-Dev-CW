@@ -16,9 +16,7 @@ const createUserTable = `CREATE TABLE IF NOT EXISTS USERS (
         USERNAME VARCHAR(255) NOT NULL,
         EMAIL VARCHAR(255) UNIQUE NOT NULL,
         PASSWORD VARCHAR(255) NOT NULL,
-        ROLE ENUM('admin', 'user') NOT NULL DEFAULT 'user',
-        MANAGER_ID INT NULL,
-        FOREIGN KEY (MANAGER_ID) REFERENCES USERS(ID)
+        ROLE ENUM('student', 'lecturer', 'admin') NOT NULL DEFAULT 'student'
     );
 `;
 

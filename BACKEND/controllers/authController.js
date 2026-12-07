@@ -5,7 +5,7 @@ const dotenv = require('dotenv');
 const {
     sanitizeInput,
     validateRequired,
-    validateEmail,
+    validateStudentEmail,
     validatePassword
 } = require('../utils/validators');
 const signToken = require('../utils/signToken')
@@ -16,7 +16,7 @@ const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
 
     // 1. Clean input
-    const cleanUsername = sanitizeInput(username);
+    const cleanUsername = typeof username === 'string' ? username.trim() : '';
     const cleanEmail = sanitizeInput(email);
 
     // Do NOT trim or lowercase passwords
@@ -39,7 +39,7 @@ const registerUser = async (req, res) => {
     }
 
     // 3. Validate email
-    const emailError = validateEmail(cleanEmail);
+    const emailError = validateStudentEmail(cleanEmail);
 
     if (emailError) {
         return res.status(400).json({
@@ -70,11 +70,11 @@ const registerUser = async (req, res) => {
             cleanUsername,
             cleanEmail,
             hashedPassword,
-            'user'
+            'student'
         ]);
 
         // create token
-        const token = signToken(result.insertId, 'user');
+        const token = signToken(result.insertId, 'student');
 
         // set token in cookie
         res.cookie('jwt', token, {
@@ -85,8 +85,7 @@ const registerUser = async (req, res) => {
         });
 
         return res.status(201).json({
-            message: 'User registered successfully',
-            token: token
+            message: 'User registered successfully'
         });
 
     } catch (error) {
