@@ -28,7 +28,7 @@ const createCoursework = async (courseId, lecturerId, title, instructions, type,
 // Find the published coursework in one course.
 const getCourseworkByCourse = async (courseId) => {
     const query = `
-        SELECT ID, COURSE_ID, LECTURER_ID, TITLE, INSTRUCTIONS, TYPE, DEADLINE, CREATED_AT
+        SELECT ID, COURSE_ID, LECTURER_ID, TITLE, INSTRUCTIONS, TYPE, DATE_FORMAT(DEADLINE, '%Y-%m-%dT%H:%i:%sZ') AS DEADLINE, CREATED_AT
         FROM COURSEWORK
         WHERE COURSE_ID = ?
         ORDER BY DEADLINE
@@ -42,7 +42,7 @@ const getLecturerCoursework = async (lecturerId) => {
     const query = `
         SELECT COURSEWORK.ID, COURSEWORK.COURSE_ID, COURSEWORK.LECTURER_ID,
                COURSEWORK.TITLE, COURSEWORK.INSTRUCTIONS, COURSEWORK.TYPE,
-               COURSEWORK.DEADLINE, COURSEWORK.CREATED_AT
+               DATE_FORMAT(COURSEWORK.DEADLINE, '%Y-%m-%dT%H:%i:%sZ') AS DEADLINE, COURSEWORK.CREATED_AT
         FROM COURSEWORK
         JOIN COURSE_LECTURERS ON COURSEWORK.COURSE_ID = COURSE_LECTURERS.COURSE_ID
         WHERE COURSEWORK.LECTURER_ID = ? AND COURSE_LECTURERS.LECTURER_ID = ?
