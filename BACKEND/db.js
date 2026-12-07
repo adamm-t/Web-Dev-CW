@@ -38,9 +38,21 @@ const createEnrolmentTable = `CREATE TABLE IF NOT EXISTS ENROLMENTS (
     );
 `;
 
+// Connect lecturers to their courses and prevent duplicate assignments.
+const createLecturerCourseTable = `CREATE TABLE IF NOT EXISTS COURSE_LECTURERS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        LECTURER_ID INT NOT NULL,
+        COURSE_ID INT NOT NULL,
+        UNIQUE (LECTURER_ID, COURSE_ID),
+        FOREIGN KEY (LECTURER_ID) REFERENCES USERS(ID) ON DELETE CASCADE,
+        FOREIGN KEY (COURSE_ID) REFERENCES COURSES(ID) ON DELETE CASCADE
+    );
+`;
+
 module.exports = {
     db,
     createUserTable,
     createCourseTable,
-    createEnrolmentTable
+    createEnrolmentTable,
+    createLecturerCourseTable
 };
