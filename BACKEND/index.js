@@ -5,6 +5,7 @@ const cors = require('cors');
 
 const userRouter = require('./routes/userRoutes');
 const authRouter = require('./routes/authRoutes');
+const courseRouter = require('./routes/courseRoutes');
 
 // Create an instance of the Express application
 const app = express(); 
@@ -27,6 +28,7 @@ app.use(limiter); // Apply rate limiting to all requests
 
 app.use('/users', userRouter);
 app.use('/auth', authRouter);
+app.use('/courses', courseRouter);
 
 module.exports = {
   app,

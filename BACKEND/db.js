@@ -20,7 +20,15 @@ const createUserTable = `CREATE TABLE IF NOT EXISTS USERS (
     );
 `;
 
+// Create the courses table if it does not exist yet.
+const createCourseTable = `CREATE TABLE IF NOT EXISTS COURSES (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        NAME VARCHAR(150) NOT NULL UNIQUE
+    );
+`;
+
 module.exports = {
     db,
-    createUserTable
+    createUserTable,
+    createCourseTable
 };
