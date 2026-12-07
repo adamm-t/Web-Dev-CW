@@ -26,16 +26,17 @@ const verifyToken = (req, res, next) => {
 
 }
 
-const verifyAdmin = (req, res, next) =>{
-    verifyToken(req, res, ()=>{
-        if (req.user.role != 'admin'){
+// Only continue if the user is signed in and is an administrator.
+const verifyAdmin = (req, res, next) => {
+    verifyToken(req, res, () => {
+        if (req.user.role !== 'admin') {
             return res.status(403).json({
                 message: "Access denied: admin only"
             });
         }
-    });
 
-    next();
+        next();
+    });
 }
 
 module.exports = {
