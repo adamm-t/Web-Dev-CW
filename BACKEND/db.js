@@ -64,11 +64,27 @@ const createCourseworkTable = `CREATE TABLE IF NOT EXISTS COURSEWORK (
     );
 `;
 
+// Store one current submission for each student and coursework item.
+const createSubmissionTable = `CREATE TABLE IF NOT EXISTS SUBMISSIONS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        COURSEWORK_ID INT NOT NULL,
+        STUDENT_ID INT NOT NULL,
+        ORIGINAL_FILENAME VARCHAR(255) NOT NULL,
+        STORED_FILENAME VARCHAR(255) NOT NULL,
+        FILE_SIZE INT UNSIGNED NOT NULL,
+        SUBMITTED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (COURSEWORK_ID, STUDENT_ID),
+        FOREIGN KEY (COURSEWORK_ID) REFERENCES COURSEWORK(ID) ON DELETE CASCADE,
+        FOREIGN KEY (STUDENT_ID) REFERENCES USERS(ID) ON DELETE CASCADE
+    );
+`;
+
 module.exports = {
     db,
     createUserTable,
     createCourseTable,
     createEnrolmentTable,
     createLecturerCourseTable,
-    createCourseworkTable
+    createCourseworkTable,
+    createSubmissionTable
 };
