@@ -9,6 +9,7 @@ const courseRouter = require('./routes/courseRoutes');
 const enrolmentRouter = require('./routes/enrolmentRoutes');
 const lecturerCourseRouter = require('./routes/lecturerCourseRoutes');
 const courseworkRouter = require('./routes/courseworkRoutes');
+const submissionRouter = require('./routes/submissionRoutes');
 
 // Create an instance of the Express application
 const app = express(); 
@@ -35,6 +36,7 @@ app.use('/courses', courseRouter);
 app.use('/enrolments', enrolmentRouter);
 app.use('/lecturer-courses', lecturerCourseRouter);
 app.use('/coursework', courseworkRouter);
+app.use('/submissions', submissionRouter);
 
 module.exports = {
   app,

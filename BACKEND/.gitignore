@@ -1,1 +1,4 @@
 .env
+# Local dependencies and private student files
+node_modules/
+uploads/

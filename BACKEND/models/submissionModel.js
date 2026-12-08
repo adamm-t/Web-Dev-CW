@@ -1,35 +1,5 @@
 const { db } = require('../db');
 
-// Find a student's current submission for one coursework item.
-const findSubmission = async (courseworkId, studentId) => {
-    const query = 'SELECT * FROM SUBMISSIONS WHERE COURSEWORK_ID = ? AND STUDENT_ID = ?';
-    const [submissions] = await db.query(query, [courseworkId, studentId]);
-    return submissions[0];
-};
-
-// Save the details of a new submission.
-const createSubmission = async (courseworkId, studentId, originalFilename, storedFilename, fileSize) => {
-    const query = `
-        INSERT INTO SUBMISSIONS (COURSEWORK_ID, STUDENT_ID, ORIGINAL_FILENAME, STORED_FILENAME, FILE_SIZE)
-        VALUES (?, ?, ?, ?, ?)
-    `;
-    const values = [courseworkId, studentId, originalFilename, storedFilename, fileSize];
-    const [result] = await db.query(query, values);
-    return result.insertId;
-};
-
-// Replace the saved file details and update the submission time.
-const replaceSubmission = async (courseworkId, studentId, originalFilename, storedFilename, fileSize) => {
-    const query = `
-        UPDATE SUBMISSIONS
-        SET ORIGINAL_FILENAME = ?, STORED_FILENAME = ?, FILE_SIZE = ?, SUBMITTED_AT = CURRENT_TIMESTAMP
-        WHERE COURSEWORK_ID = ? AND STUDENT_ID = ?
-    `;
-    const values = [originalFilename, storedFilename, fileSize, courseworkId, studentId];
-    const [result] = await db.query(query, values);
-    return result.affectedRows;
-};
-
 // Find the submitted files for one coursework item.
 const getCourseworkSubmissions = async (courseworkId) => {
     const query = `
@@ -44,4 +14,87 @@ const getCourseworkSubmissions = async (courseworkId) => {
     return submissions;
 };
 
-module.exports = { findSubmission, createSubmission, replaceSubmission, getCourseworkSubmissions };
+// Find coursework that an enrolled student can submit to.
+const findStudentCoursework = async (courseworkId, studentId) => {
+    const query = `
+        SELECT COURSEWORK.ID, COURSEWORK.DEADLINE > UTC_TIMESTAMP() AS IS_OPEN
+        FROM COURSEWORK
+        JOIN ENROLMENTS ON ENROLMENTS.COURSE_ID = COURSEWORK.COURSE_ID
+        WHERE COURSEWORK.ID = ? AND ENROLMENTS.STUDENT_ID = ?
+    `;
+    const [rows] = await db.query(query, [courseworkId, studentId]);
+    return rows[0];
+};
+
+// Save or replace a submission after checking access and the deadline again.
+const saveSubmission = async (courseworkId, studentId, originalFilename, storedFilename, fileSize) => {
+    const connection = await db.getConnection();
+    try {
+        await connection.beginTransaction();
+        const accessQuery = `
+            SELECT COURSEWORK.ID, COURSEWORK.DEADLINE > UTC_TIMESTAMP() AS IS_OPEN
+            FROM COURSEWORK
+            JOIN ENROLMENTS ON ENROLMENTS.COURSE_ID = COURSEWORK.COURSE_ID
+            WHERE COURSEWORK.ID = ? AND ENROLMENTS.STUDENT_ID = ?
+            FOR UPDATE
+        `;
+        const [coursework] = await connection.query(accessQuery, [courseworkId, studentId]);
+        if (coursework.length === 0 || !coursework[0].IS_OPEN) {
+            await connection.rollback();
+            return null;
+        }
+
+        const findQuery = 'SELECT ID, STORED_FILENAME FROM SUBMISSIONS WHERE COURSEWORK_ID = ? AND STUDENT_ID = ? FOR UPDATE';
+        const [existing] = await connection.query(findQuery, [courseworkId, studentId]);
+        let oldFilename = null;
+        if (existing.length > 0) {
+            oldFilename = existing[0].STORED_FILENAME;
+            const updateQuery = `UPDATE SUBMISSIONS SET ORIGINAL_FILENAME = ?, STORED_FILENAME = ?, FILE_SIZE = ?,
+                SUBMITTED_AT = CURRENT_TIMESTAMP WHERE ID = ?`;
+            await connection.query(updateQuery, [originalFilename, storedFilename, fileSize, existing[0].ID]);
+        } else {
+            const insertQuery = `INSERT INTO SUBMISSIONS
+                (COURSEWORK_ID, STUDENT_ID, ORIGINAL_FILENAME, STORED_FILENAME, FILE_SIZE) VALUES (?, ?, ?, ?, ?)`;
+            await connection.query(insertQuery, [courseworkId, studentId, originalFilename, storedFilename, fileSize]);
+        }
+        await connection.commit();
+        return { oldFilename };
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
+};
+
+// Check whether a lecturer teaches the course containing this coursework.
+const lecturerCanView = async (courseworkId, lecturerId) => {
+    const query = `
+        SELECT COURSEWORK.ID FROM COURSEWORK
+        JOIN COURSE_LECTURERS ON COURSE_LECTURERS.COURSE_ID = COURSEWORK.COURSE_ID
+        WHERE COURSEWORK.ID = ? AND COURSE_LECTURERS.LECTURER_ID = ?
+    `;
+    const [rows] = await db.query(query, [courseworkId, lecturerId]);
+    return rows.length > 0;
+};
+
+// Find a file only if the lecturer is assigned to its course.
+const findLecturerFile = async (submissionId, lecturerId) => {
+    const query = `
+        SELECT SUBMISSIONS.ORIGINAL_FILENAME, SUBMISSIONS.STORED_FILENAME
+        FROM SUBMISSIONS
+        JOIN COURSEWORK ON COURSEWORK.ID = SUBMISSIONS.COURSEWORK_ID
+        JOIN COURSE_LECTURERS ON COURSE_LECTURERS.COURSE_ID = COURSEWORK.COURSE_ID
+        WHERE SUBMISSIONS.ID = ? AND COURSE_LECTURERS.LECTURER_ID = ?
+    `;
+    const [rows] = await db.query(query, [submissionId, lecturerId]);
+    return rows[0];
+};
+
+module.exports = {
+    getCourseworkSubmissions,
+    findStudentCoursework,
+    saveSubmission,
+    lecturerCanView,
+    findLecturerFile
+};
