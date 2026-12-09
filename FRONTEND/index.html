@@ -6,26 +6,28 @@
     <title>Campus Desk</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <!-- Links to the account pages -->
-    <nav class="navbar">
-        <h2>Campus<span>Desk</span></h2>
-        <div class="nav-links">
-            <a href="login.html">Login</a>
-            <a href="signup.html">Sign Up</a>
-            <a href="home.html">My Account</a>
+<body class="landing-page">
+    <!-- Sign in using an existing student, lecturer or administrator account -->
+    <main class="landing">
+        <h1>Campus Desk</h1>
+        <div class="login-box">
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required>
+                    <span class="error" id="loginEmailErr"></span>
+                </div>
+                <div class="input-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required>
+                    <span class="error" id="loginPassErr"></span>
+                </div>
+                <button type="submit">Sign In</button>
+            </form>
+            <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
         </div>
-    </nav>
-
-    <!-- Welcome message -->
-    <header class="hero">
-        <h1>Welcome to Campus Desk</h1>
-        <p>A simple place for university courses and coursework.</p>
-        <a href="login.html" class="hero-btn">Login</a>
-    </header>
-
-    <footer>
-        <p>&copy; 2026 Campus Desk</p>
-    </footer>
+    </main>
+    <script src="config.js"></script>
+    <script src="login.js"></script>
 </body>
 </html>
