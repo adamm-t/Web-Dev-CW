@@ -90,10 +90,28 @@ async function loginUser(req, res) {
     }
 }
 
+// Return the signed-in user's account details.
+async function getCurrentUser(req, res) {
+    try {
+        const query = 'SELECT ID, USERNAME, EMAIL, ROLE FROM USERS WHERE ID = ?';
+        const [users] = await db.query(query, [req.user.id]);
+        if (users.length === 0) {
+            return res.status(401).json({ message: 'User not found' });
+        }
+
+        const user = users[0];
+        return res.status(200).json({
+            user: { id: user.ID, username: user.USERNAME, email: user.EMAIL, role: user.ROLE }
+        });
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not load account' });
+    }
+}
+
 // Clear the login cookie.
 function logoutUser(req, res) {
     res.clearCookie('jwt', { httpOnly: true, secure: false, sameSite: 'lax' });
     return res.status(200).json({ message: 'User logged out successfully' });
 }
 
-module.exports = { registerUser, loginUser, logoutUser };
+module.exports = { registerUser, loginUser, getCurrentUser, logoutUser };
