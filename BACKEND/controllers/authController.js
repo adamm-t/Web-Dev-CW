@@ -44,28 +44,37 @@ async function registerUser(req, res) {
     }
 }
 
+// Save the login result and IP address. MySQL records the time.
+async function recordLogin(result, ipAddress) {
+    const query = 'INSERT INTO LOGIN_LOGS (RESULT, IP_ADDRESS) VALUES (?, ?)';
+    await db.query(query, [result, ipAddress]);
+}
+
 // Check the email and password, then sign the user in.
 async function loginUser(req, res) {
     const { email, password } = req.body || {};
     const cleanEmail = sanitizeInput(email);
-    if (!cleanEmail || typeof password !== 'string' || !password) {
-        return res.status(400).json({ message: 'Please provide both email and password.' });
-    }
-
     try {
+        if (!cleanEmail || typeof password !== 'string' || !password) {
+            await recordLogin('failure', req.ip);
+            return res.status(400).json({ message: 'Please provide both email and password.' });
+        }
         const query = 'SELECT ID, USERNAME, EMAIL, PASSWORD, ROLE FROM USERS WHERE EMAIL = ?';
         const [users] = await db.query(query, [cleanEmail]);
         if (users.length === 0) {
+            await recordLogin('failure', req.ip);
             return res.status(401).json({ message: 'Invalid email or password.' });
         }
 
         const user = users[0];
         const correctPassword = await bcrypt.compare(password, user.PASSWORD);
         if (!correctPassword) {
+            await recordLogin('failure', req.ip);
             return res.status(401).json({ message: 'Invalid email or password.' });
         }
 
         const token = signToken(user.ID, user.ROLE);
+        await recordLogin('success', req.ip);
         res.cookie('jwt', token, {
             httpOnly: true,
             secure: false,

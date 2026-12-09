@@ -76,6 +76,15 @@ const createSubmissionTable = `CREATE TABLE IF NOT EXISTS TEXT_SUBMISSIONS (
     );
 `;
 
+// Keep a record of login results, IP addresses and times.
+const createLoginLogTable = `CREATE TABLE IF NOT EXISTS LOGIN_LOGS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        RESULT ENUM('success', 'failure') NOT NULL,
+        IP_ADDRESS VARCHAR(45) NOT NULL,
+        LOGIN_TIME TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+`;
+
 module.exports = {
     db,
     createUserTable,
@@ -83,5 +92,6 @@ module.exports = {
     createEnrolmentTable,
     createLecturerCourseTable,
     createCourseworkTable,
-    createSubmissionTable
+    createSubmissionTable,
+    createLoginLogTable
 };

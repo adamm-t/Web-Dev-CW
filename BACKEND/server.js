@@ -9,7 +9,8 @@ const {
   createEnrolmentTable,
   createLecturerCourseTable,
   createCourseworkTable,
-  createSubmissionTable } = require('./db.js');
+  createSubmissionTable,
+  createLoginLogTable } = require('./db.js');
 
 async function startServer() {
   try {
@@ -30,6 +31,9 @@ async function startServer() {
 
     await db.query(createSubmissionTable);
     console.log('Submissions table created or already exists.');
+
+    await db.query(createLoginLogTable);
+    console.log('Login logs table created or already exists.');
     
     app.listen(process.env.PORT, process.env.HOSTNAME, () => {
       console.log(`Server is running at http://${process.env.HOSTNAME}:${process.env.PORT}`);
