@@ -1,3 +1,6 @@
+// Load the local settings before starting the server.
+require('dotenv').config();
+
 const { app } = require('./index.js');
 const { 
   db, 
@@ -7,8 +10,6 @@ const {
   createLecturerCourseTable,
   createCourseworkTable,
   createSubmissionTable } = require('./db.js');
-const dotenv = require('dotenv');
-dotenv.config();
 
 async function startServer() {
   try {

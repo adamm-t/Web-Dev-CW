@@ -1,6 +1,4 @@
 const mysql = require("mysql2/promise");
-const dotenv = require("dotenv");
-dotenv.config();
 
 const db = mysql.createPool({
     host: "localhost",
@@ -64,14 +62,13 @@ const createCourseworkTable = `CREATE TABLE IF NOT EXISTS COURSEWORK (
     );
 `;
 
-// Store one current submission for each student and coursework item.
-const createSubmissionTable = `CREATE TABLE IF NOT EXISTS SUBMISSIONS (
+// Store one text submission for each student and coursework item.
+const createSubmissionTable = `CREATE TABLE IF NOT EXISTS TEXT_SUBMISSIONS (
         ID INT AUTO_INCREMENT PRIMARY KEY,
         COURSEWORK_ID INT NOT NULL,
         STUDENT_ID INT NOT NULL,
-        ORIGINAL_FILENAME VARCHAR(255) NOT NULL,
-        STORED_FILENAME VARCHAR(255) NOT NULL,
-        FILE_SIZE INT UNSIGNED NOT NULL,
+        FILE_NAME VARCHAR(255) NOT NULL,
+        ANSWER TEXT NOT NULL,
         SUBMITTED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         UNIQUE (COURSEWORK_ID, STUDENT_ID),
         FOREIGN KEY (COURSEWORK_ID) REFERENCES COURSEWORK(ID) ON DELETE CASCADE,

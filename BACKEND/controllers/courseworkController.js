@@ -19,19 +19,19 @@ const publishCoursework = async (req, res) => {
     if (typeof title !== 'string' || !title.trim() || title.trim().length > 150) {
         return res.status(400).json({ message: 'Enter a title of up to 150 characters' });
     }
-    if (typeof instructions !== 'string' || !instructions.trim() || Buffer.byteLength(instructions.trim(), 'utf8') > 65535) {
+    if (typeof instructions !== 'string' || !instructions.trim() || instructions.trim().length > 10000) {
         return res.status(400).json({ message: 'Enter valid coursework instructions' });
     }
     if (type !== 'assignment' && type !== 'project') {
         return res.status(400).json({ message: 'Type must be assignment or project' });
     }
 
-    // Use UTC so the saved deadline has one clear time zone.
-    if (typeof deadline !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(deadline)) {
-        return res.status(400).json({ message: 'Use a UTC deadline such as 2027-01-31T12:00:00Z' });
+    // Accept deadlines in UTC, such as 2027-01-31T12:00:00Z.
+    if (typeof deadline !== 'string' || !deadline.endsWith('Z')) {
+        return res.status(400).json({ message: 'Enter a UTC deadline ending with Z' });
     }
     const date = new Date(deadline);
-    if (Number.isNaN(date.getTime()) || date.toISOString() !== deadline.replace('Z', '.000Z') || date.getTime() <= Date.now()) {
+    if (isNaN(date.getTime()) || date.getTime() <= Date.now()) {
         return res.status(400).json({ message: 'Enter a valid future deadline' });
     }
 
@@ -41,7 +41,7 @@ const publishCoursework = async (req, res) => {
             return res.status(403).json({ message: 'You are not assigned to this course' });
         }
 
-        const sqlDeadline = deadline.replace('T', ' ').replace('Z', '');
+        const sqlDeadline = date.toISOString().slice(0, 19).replace('T', ' ');
         const id = await courseworkModel.createCoursework(
             courseId, req.user.id, title.trim(), instructions.trim(), type, sqlDeadline
         );
