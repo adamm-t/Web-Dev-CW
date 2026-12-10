@@ -11,17 +11,16 @@
     <main class="landing">
         <h1>Campus Desk</h1>
         <div class="login-box">
-            <form id="loginForm">
+            <form id="loginForm" novalidate>
                 <div class="input-group">
                     <label for="loginEmail">Email</label>
-                    <input type="email" id="loginEmail" required>
-                    <span class="error" id="loginEmailErr"></span>
+                    <input type="email" id="loginEmail">
                 </div>
                 <div class="input-group">
                     <label for="loginPassword">Password</label>
-                    <input type="password" id="loginPassword" required>
-                    <span class="error" id="loginPassErr"></span>
+                    <input type="password" id="loginPassword">
                 </div>
+                <p class="error" id="loginError"></p>
                 <button type="submit">Sign In</button>
             </form>
             <p>Don't have an account? <a href="signup.html">Sign Up</a></p>

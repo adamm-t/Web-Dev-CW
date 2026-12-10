@@ -6,20 +6,6 @@ body {
     margin: 20px;
 }
 
-/* Navigation and welcome section */
-.navbar {
-    background-color: #e5c55a;
-    padding: 10px;
-}
-
-.nav-links a {
-    margin-right: 15px;
-}
-
-.hero {
-    padding: 20px 0;
-}
-
 /* Login, sign-up and account pages */
 .form-card {
     background-color: #f2f2f2;
@@ -95,4 +81,28 @@ footer {
 
 .login-box a {
     color: #521c2c;
+}
+
+/* Simple student dashboard */
+.dashboard-page {
+    background-color: #f8f1e6;
+    color: #521c2c;
+}
+
+.dashboard {
+    max-width: 1000px;
+    margin: 40px auto;
+}
+
+.module-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.module-box {
+    background-color: white;
+    border: 1px solid #521c2c;
+    padding: 25px;
+    margin: 0 15px 15px 0;
+    width: 220px;
 }

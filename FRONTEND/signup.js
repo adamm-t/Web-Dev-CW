@@ -1,53 +1,28 @@
-document.getElementById("signupForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
+// Send the new student's details to the backend.
+document.getElementById("signupForm").addEventListener("submit", async function (event) {
+  event.preventDefault();
 
-  const name = document.getElementById("signupName").value.trim();
-  const email = document.getElementById("signupEmail").value.trim();
-  const password = document.getElementById("signupPassword").value; // never trim passwords
-
-  const nameErr = document.getElementById("nameErr");
-  const emailErr = document.getElementById("signupEmailErr");
-  const passErr = document.getElementById("signupPassErr");
-  let valid = true;
-
-  if (name.length < 2) {
-    nameErr.innerText = "Name too short";
-    valid = false;
-  } else nameErr.innerText = "";
-
-  if (!/^[a-z]+\d{3}@abc\.edu\.eg$/i.test(email)) {
-    emailErr.innerText = "Use your university email, for example AT001@abc.edu.eg";
-    valid = false;
-  } else emailErr.innerText = "";
-
-  // Same rule as the backend: 8+ chars, upper, lower, number, special
-  const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-  if (!strong.test(password)) {
-    passErr.innerText = "8+ chars with upper, lower, number and special character";
-    valid = false;
-  } else passErr.innerText = "";
-
-  if (!valid) return;
+  const name = document.getElementById("signupName").value;
+  const email = document.getElementById("signupEmail").value;
+  const password = document.getElementById("signupPassword").value;
+  const message = document.getElementById("signupError");
+  message.innerText = "";
 
   try {
-    const res = await fetch(`${API}/auth/register`, {
+    const response = await fetch(API + "/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      // backend expects "username", not "name"
-      body: JSON.stringify({ username: name, email, password })
+      body: JSON.stringify({ username: name, email: email, password: password })
     });
 
-    const data = await res.json().catch(() => ({}));
-
-    if (res.ok) {
-      // backend already set the login cookie
+    if (response.ok) {
       window.location.href = "home.html";
     } else {
-      passErr.innerText = data.message || "Signup failed";
+      const data = await response.json();
+      message.innerText = data.message;
     }
-  } catch (err) {
-    console.error(err);
-    passErr.innerText = "Something went wrong. Please try again.";
+  } catch (error) {
+    message.innerText = "Something went wrong. Please try again.";
   }
 });

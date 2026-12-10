@@ -6,14 +6,21 @@
   <title>My Account | Campus Desk</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-<div class="container">
-  <div class="form-card home-card">
+<body class="dashboard-page">
+<div class="dashboard">
     <h2 id="welcomeText">Loading...</h2>
     <p id="roleText" class="section-description"></p>
     <button id="logoutBtn" style="display:none">Logout</button>
-    <p class="switch"><a href="index.html">Back to home</a></p>
-  </div>
+
+    <!-- Show the student modules after sign-in. -->
+    <section id="studentModules" style="display:none">
+      <h2>My Modules</h2>
+      <div class="module-list">
+        <div class="module-box">Digital Forensics</div>
+        <div class="module-box">Web Technologies</div>
+        <div class="module-box">Foundations of Networking</div>
+      </div>
+    </section>
 </div>
 
 <script src="config.js"></script>
@@ -21,11 +28,12 @@
   const welcomeText = document.getElementById("welcomeText");
   const roleText = document.getElementById("roleText");
   const logoutBtn = document.getElementById("logoutBtn");
+  const studentModules = document.getElementById("studentModules");
 
   // Get the account linked to the login cookie.
   async function loadUser() {
     try {
-      const res = await fetch(`${API}/auth/me`, { credentials: "include" });
+      const res = await fetch(API + "/auth/me", { credentials: "include" });
 
       if (res.status === 401) {
         window.location.href = "login.html";
@@ -34,18 +42,23 @@
       if (!res.ok) throw new Error("Could not load account");
 
       const data = await res.json();
-      welcomeText.textContent = "Welcome " + data.user.username;
+      // Use the first part of the student's name in the greeting.
+      const firstName = data.user.username.split(" ")[0];
+      welcomeText.textContent = "Welcome " + firstName;
       roleText.textContent = data.user.email + " (" + data.user.role + ")";
       logoutBtn.style.display = "inline-block";
+      if (data.user.role === "student") {
+        studentModules.style.display = "block";
+      }
     } catch (err) {
       welcomeText.textContent = "Cannot load account. Please try again.";
     }
   }
 
   // Clear the login cookie and return to the login page.
-  logoutBtn.addEventListener("click", async () => {
+  logoutBtn.addEventListener("click", async function () {
     try {
-      const res = await fetch(`${API}/auth/logout`, { method: "POST", credentials: "include" });
+      const res = await fetch(API + "/auth/logout", { method: "POST", credentials: "include" });
       if (!res.ok) throw new Error("Logout failed");
       window.location.href = "login.html";
     } catch (err) {
