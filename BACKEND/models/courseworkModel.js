@@ -52,10 +52,19 @@ const getLecturerCoursework = async (lecturerId) => {
     return coursework;
 };
 
+// Delete coursework only from a course assigned to the lecturer.
+async function deleteCoursework(courseworkId, lecturerId) {
+    const query = `DELETE FROM COURSEWORK WHERE ID = ? AND COURSE_ID IN
+        (SELECT COURSE_ID FROM COURSE_LECTURERS WHERE LECTURER_ID = ?)`;
+    const [result] = await db.query(query, [courseworkId, lecturerId]);
+    return result.affectedRows;
+}
+
 module.exports = {
     lecturerHasCourse,
     studentHasCourse,
     createCoursework,
     getCourseworkByCourse,
-    getLecturerCoursework
+    getLecturerCoursework,
+    deleteCoursework
 };

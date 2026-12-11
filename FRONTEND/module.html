@@ -23,6 +23,14 @@
     </section>
     <h2>Week 2</h2>
     <h3><img class="section-icon" src="images/coursework.png" alt=""> Coursework</h3>
+    <!-- Lecturers can publish coursework for their assigned module. -->
+    <form id="courseworkForm" style="display:none">
+      <p><label for="courseworkTitle">Title</label><br><input id="courseworkTitle" type="text"></p>
+      <p><label for="courseworkInstructions">Instructions</label><br><textarea id="courseworkInstructions" rows="4" cols="50"></textarea></p>
+      <p><label for="courseworkDeadline">Deadline</label><br><input id="courseworkDeadline" type="datetime-local"></p>
+      <button type="submit">Publish coursework</button>
+      <p id="publishMessage"></p>
+    </form>
     <p id="courseworkMessage">Loading coursework...</p>
     <div id="courseworkList"></div>
     <p id="message" class="error"></p>
@@ -79,6 +87,9 @@
 
         const data = await response.json();
         showLecture();
+        if (userRole === "lecturer") {
+          document.getElementById("courseworkForm").style.display = "block";
+        }
         if (data.data.length === 0) {
           courseworkMessage.textContent = "No coursework available yet.";
           return;
@@ -95,7 +106,10 @@
 
           title.textContent = coursework.TITLE;
           instructions.textContent = coursework.INSTRUCTIONS;
-          deadline.textContent = "Deadline: " + coursework.DEADLINE;
+          const date = new Date(coursework.DEADLINE);
+          deadline.textContent = "Deadline: " + date.toLocaleString("en-GB", {
+            day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
+          });
 
           item.appendChild(title);
           item.appendChild(instructions);
@@ -128,10 +142,112 @@
             item.appendChild(button);
             item.appendChild(result);
           }
+          // Lecturers can see the answers for this coursework.
+          if (userRole === "lecturer") {
+            const button = document.createElement("button");
+            const answers = document.createElement("div");
+            button.textContent = "View submissions";
+            button.addEventListener("click", function () {
+              loadSubmissions(coursework.ID, answers);
+            });
+            item.appendChild(button);
+            item.appendChild(answers);
+
+            const removeButton = document.createElement("button");
+            const removeMessage = document.createElement("p");
+            removeButton.textContent = "Remove coursework";
+            removeButton.addEventListener("click", function () {
+              removeCoursework(coursework.ID, item, removeMessage);
+            });
+            item.appendChild(removeButton);
+            item.appendChild(removeMessage);
+          }
           courseworkList.appendChild(item);
         }
       } catch (error) {
         courseworkMessage.textContent = "Could not load coursework for this module.";
+      }
+    }
+
+    // Publish a new coursework item for this module.
+    document.getElementById("courseworkForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const result = document.getElementById("publishMessage");
+      const deadline = document.getElementById("courseworkDeadline").value;
+      if (!deadline) {
+        result.textContent = "Choose a deadline.";
+        return;
+      }
+
+      try {
+        const response = await fetch(API + "/coursework", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            courseId: courseId,
+            title: document.getElementById("courseworkTitle").value,
+            instructions: document.getElementById("courseworkInstructions").value,
+            type: "assignment",
+            deadline: new Date(deadline).toISOString()
+          })
+        });
+        const data = await response.json();
+        result.textContent = data.message;
+        if (response.ok) {
+          document.getElementById("courseworkList").textContent = "";
+          loadCoursework();
+        }
+      } catch (error) {
+        result.textContent = "Could not publish coursework. Please try again.";
+      }
+    });
+
+    // Remove coursework from a lecturer's assigned module.
+    async function removeCoursework(courseworkId, item, result) {
+      if (!confirm("Remove this coursework and its submissions?")) return;
+      try {
+        const response = await fetch(API + "/coursework/" + courseworkId, {
+          method: "DELETE",
+          credentials: "include"
+        });
+        const data = await response.json();
+        if (response.ok) {
+          item.remove();
+        } else {
+          result.textContent = data.message;
+        }
+      } catch (error) {
+        result.textContent = "Could not remove coursework. Please try again.";
+      }
+    }
+
+    // Show the students and their answers for one coursework item.
+    async function loadSubmissions(courseworkId, answers) {
+      answers.textContent = "Loading submissions...";
+      try {
+        const response = await fetch(API + "/submissions/coursework/" + courseworkId, { credentials: "include" });
+        if (!response.ok) {
+          answers.textContent = "Could not load submissions.";
+          return;
+        }
+        const data = await response.json();
+        answers.textContent = "";
+        if (data.data.length === 0) {
+          answers.textContent = "No submissions yet.";
+          return;
+        }
+        for (const submission of data.data) {
+          const student = document.createElement("h4");
+          const answer = document.createElement("p");
+          student.textContent = submission.USERNAME;
+          answer.textContent = submission.ANSWER;
+          answer.className = "submission-answer";
+          answers.appendChild(student);
+          answers.appendChild(answer);
+        }
+      } catch (error) {
+        answers.textContent = "Could not load submissions.";
       }
     }
 

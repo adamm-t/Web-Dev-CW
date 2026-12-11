@@ -21,7 +21,7 @@
     <h2 id="welcomeText">Loading...</h2>
     <p id="message" class="error"></p>
 
-    <!-- Show the student modules after sign-in. -->
+    <!-- Show the user's modules after sign-in. -->
     <section id="studentModules" style="display:none">
       <h2>My Modules</h2>
       <p>Choose a module to open its page.</p>
@@ -58,20 +58,24 @@
       logoutBtn.style.display = "inline-block";
       if (data.user.role === "student") {
         studentModules.style.display = "block";
-        loadModules();
+        loadModules("/enrolments/my-courses");
+      }
+      if (data.user.role === "lecturer") {
+        studentModules.style.display = "block";
+        loadModules("/lecturer-courses/my-courses");
       }
     } catch (err) {
       welcomeText.textContent = "Cannot load account. Please try again.";
     }
   }
 
-  // Get the modules the signed-in student is enrolled in.
-  async function loadModules() {
+  // Get the student's enrolled modules or lecturer's assigned modules.
+  async function loadModules(route) {
     const moduleList = document.getElementById("moduleList");
     const moduleMessage = document.getElementById("moduleMessage");
 
     try {
-      const response = await fetch(API + "/enrolments/my-courses", { credentials: "include" });
+      const response = await fetch(API + route, { credentials: "include" });
       if (!response.ok) {
         moduleMessage.textContent = "Could not load your modules.";
         return;
@@ -79,7 +83,7 @@
 
       const data = await response.json();
       if (data.data.length === 0) {
-        moduleMessage.textContent = "You aren't enrolled in any modules yet.";
+        moduleMessage.textContent = "You don't have any modules yet.";
         return;
       }
 

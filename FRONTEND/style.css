@@ -192,6 +192,11 @@ footer {
     vertical-align: middle;
 }
 
+/* Keep the student's paragraphs when showing an answer. */
+.submission-answer {
+    white-space: pre-wrap;
+}
+
 .module-list {
     display: flex;
     flex-wrap: wrap;

@@ -90,4 +90,23 @@ const getMyCoursework = async (req, res) => {
     }
 };
 
-module.exports = { publishCoursework, getCourseworkByCourse, getMyCoursework };
+// Let lecturers remove coursework from their assigned courses.
+async function deleteCoursework(req, res) {
+    if (req.user.role !== 'lecturer') {
+        return res.status(403).json({ message: 'Access denied: lecturers only' });
+    }
+    if (!validCourseId(req.params.id)) {
+        return res.status(400).json({ message: 'Enter a valid coursework ID' });
+    }
+    try {
+        const deleted = await courseworkModel.deleteCoursework(req.params.id, req.user.id);
+        if (!deleted) {
+            return res.status(404).json({ message: 'Coursework not found or access denied' });
+        }
+        return res.status(200).json({ message: 'Coursework removed' });
+    } catch (error) {
+        return res.status(500).json({ message: 'Database error' });
+    }
+}
+
+module.exports = { publishCoursework, getCourseworkByCourse, getMyCoursework, deleteCoursework };
