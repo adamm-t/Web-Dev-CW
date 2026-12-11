@@ -18,7 +18,8 @@
   <main class="dashboard">
     <h1 id="moduleName">Module</h1>
     <h2><img class="section-icon" src="images/coursework.png" alt=""> Coursework</h2>
-    <p>Coursework will appear here.</p>
+    <p id="courseworkMessage">Loading coursework...</p>
+    <div id="courseworkList"></div>
     <h2><img class="section-icon" src="images/submission.png" alt=""> Submissions</h2>
     <p id="message" class="error"></p>
   </main>
@@ -28,6 +29,7 @@
     // Show the name of the module that was selected.
     const page = new URLSearchParams(window.location.search);
     const name = page.get("name");
+    const courseId = page.get("id");
     if (name) {
       document.getElementById("moduleName").textContent = name;
     }
@@ -40,9 +42,60 @@
           window.location.href = "login.html";
         } else if (!response.ok) {
           document.getElementById("message").textContent = "Could not load your account.";
+        } else {
+          loadCoursework();
         }
       } catch (error) {
         document.getElementById("message").textContent = "Could not load your account.";
+      }
+    }
+
+    // Get the coursework for the selected module.
+    async function loadCoursework() {
+      const courseworkMessage = document.getElementById("courseworkMessage");
+      const courseworkList = document.getElementById("courseworkList");
+
+      if (!courseId) {
+        courseworkMessage.textContent = "Please choose a module from the dashboard.";
+        return;
+      }
+
+      try {
+        const response = await fetch(API + "/coursework/course/" + encodeURIComponent(courseId), {
+          credentials: "include"
+        });
+
+        if (!response.ok) {
+          courseworkMessage.textContent = "Could not load coursework for this module.";
+          return;
+        }
+
+        const data = await response.json();
+        if (data.data.length === 0) {
+          courseworkMessage.textContent = "No coursework available yet.";
+          return;
+        }
+
+        courseworkMessage.textContent = "";
+
+        // Display each coursework item's title, instructions and deadline.
+        for (const coursework of data.data) {
+          const item = document.createElement("div");
+          const title = document.createElement("h3");
+          const instructions = document.createElement("p");
+          const deadline = document.createElement("p");
+
+          title.textContent = coursework.TITLE;
+          instructions.textContent = coursework.INSTRUCTIONS;
+          deadline.textContent = "Deadline: " + coursework.DEADLINE;
+
+          item.appendChild(title);
+          item.appendChild(instructions);
+          item.appendChild(deadline);
+          courseworkList.appendChild(item);
+        }
+      } catch (error) {
+        courseworkMessage.textContent = "Could not load coursework for this module.";
       }
     }
 
