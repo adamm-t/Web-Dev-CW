@@ -29,7 +29,37 @@ app.use(cors({
   credentials: true
 }));
 app.use(cookieParser());
-app.use(limiter); // Apply rate limiting to all requests
+
+// Calculate the time until 7:00 AM in Egypt on 18 December 2026.
+app.get('/countdown', function (req, res) {
+  // Egypt is two hours ahead of UTC on this date.
+  const releaseDate = new Date('2026-12-18T07:00:00+02:00');
+  const currentTime = Date.now();
+
+  // Find how many seconds are left using the server's clock.
+  let secondsLeft = Math.floor((releaseDate.getTime() - currentTime) / 1000);
+  if (secondsLeft < 0) {
+    secondsLeft = 0;
+  }
+
+  // Find whole days, then take their seconds away from the time left.
+  const days = Math.floor(secondsLeft / 86400);
+  secondsLeft = secondsLeft - days * 86400;
+
+  // Do the same for hours and minutes. The remainder is seconds.
+  const hours = Math.floor(secondsLeft / 3600);
+  secondsLeft = secondsLeft - hours * 3600;
+  const minutes = Math.floor(secondsLeft / 60);
+  secondsLeft = secondsLeft - minutes * 60;
+
+  // Put the numbers together for the sign-in page.
+  const countdown = days + ' days ' + hours + ' hours ' +
+    minutes + ' minutes ' + secondsLeft + ' seconds';
+  res.set('Cache-Control', 'no-store');
+  res.json({ countdown: countdown });
+});
+
+app.use(limiter); // Limit the other requests, but not the countdown above.
 
 app.use('/users', userRouter);
 app.use('/auth', authRouter);

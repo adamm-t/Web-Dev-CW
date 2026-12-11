@@ -44,8 +44,8 @@ footer {
 /* Centre the landing page */
 .landing {
     text-align: center;
-    margin-top: 10px;
-    margin-bottom: 50px;
+    margin-top: 0;
+    margin-bottom: 25px;
     font-size: 20px;
 }
 
@@ -61,7 +61,7 @@ footer {
 
 /* Show the supplied logo above the login form. */
 .campus-logo {
-    width: 540px;
+    width: 420px;
     max-width: 100%;
 }
 
@@ -79,7 +79,18 @@ footer {
 .login-box {
     max-width: 360px;
     margin: auto;
-    padding: 12px;
+    padding: 5px;
+}
+
+/* Show the countdown below the sign-in form. */
+.doomsday-countdown img {
+    width: 280px;
+    max-width: 90%;
+}
+
+.doomsday-countdown #countdown {
+    font-size: 22px;
+    font-weight: bold;
 }
 
 .login-box input {
