@@ -95,47 +95,105 @@ footer {
     color: #521c2c;
 }
 
+/* Contact information at the bottom of the sign-in page. */
+.site-footer {
+    background-color: #292526;
+    color: white;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 25px 8%;
+    margin: 50px -20px -20px;
+}
+
+.site-footer div {
+    margin-right: 30px;
+}
+
 /* Simple student dashboard */
 .dashboard-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 10px 20px;
 }
 
 .header-logo {
-    width: 220px;
+    width: 180px;
+    height: 80px;
+    box-sizing: border-box;
+    object-fit: contain;
+    border: 2px solid #521c2c;
+}
+
+.logout-button {
+    background-color: #faf7f0;
+    color: #521c2c;
+    width: 180px;
+    height: 80px;
+    box-sizing: border-box;
+    font-size: 20px;
+    padding: 10px 16px;
 }
 
 .logout-button img {
-    width: 24px;
+    width: 36px;
     vertical-align: middle;
 }
 
 .dashboard-page {
     background-color: #f8f1e6;
     color: #521c2c;
+    margin: 0;
 }
 
 .dashboard {
-    max-width: 1100px;
-    margin: 40px auto;
-    font-size: 20px;
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 0 20px;
+    font-size: 22px;
 }
 
 .dashboard h2 {
     font-size: 30px;
 }
 
+/* Show the campus illustration across the dashboard. */
+.banner-area {
+    position: relative;
+}
+
+.banner-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.campus-banner {
+    width: 100%;
+    display: block;
+}
+
+/* Show the module icons. */
+.section-icon {
+    width: 40px;
+    vertical-align: middle;
+}
+
 .module-list {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
 }
 
 .module-box {
     border: 3px solid black;
     text-align: center;
     margin: 0 15px 15px 0;
-    width: 300px;
+    width: 350px;
+    max-width: 100%;
 }
 
 /* Fit the supplied illustrations inside the module boxes. */

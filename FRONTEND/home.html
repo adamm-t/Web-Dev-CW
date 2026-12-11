@@ -7,16 +7,23 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="dashboard-page">
-<!-- The logo returns to the dashboard and the button signs out. -->
-<header class="dashboard-header">
-  <a href="home.html"><img class="header-logo" src="images/campus-desk.jpeg" alt="Campus Desk dashboard"></a>
-  <button id="logoutBtn" class="logout-button" style="display:none">
-    <img src="images/logout.png" alt=""> Logout
-  </button>
-</header>
+<!-- The logo and logout button sit over the campus banner. -->
+<div class="banner-area">
+  <img class="campus-banner" src="images/campus-wide.jpeg" alt="University campus illustration">
+  <header class="dashboard-header banner-header">
+    <a href="home.html"><img class="header-logo" src="images/campus-desk.jpeg" alt="Campus Desk dashboard"></a>
+    <button id="logoutBtn" class="logout-button" style="display:none">
+      <img src="images/logout.png" alt=""> Logout
+    </button>
+  </header>
+</div>
 <div class="dashboard">
-    <h2 id="welcomeText">Loading...</h2>
-    <p id="message" class="error"></p>
+    <div class="dashboard-welcome">
+      <div>
+        <h2 id="welcomeText">Loading...</h2>
+        <p id="message" class="error"></p>
+      </div>
+    </div>
 
     <!-- Show the student modules after sign-in. -->
     <section id="studentModules" style="display:none">
@@ -60,7 +67,7 @@
       const data = await res.json();
       // Use the first part of the student's name in the greeting.
       const firstName = data.user.username.split(" ")[0];
-      welcomeText.textContent = "Welcome " + firstName;
+      welcomeText.textContent = "Welcome " + firstName + ", to the CampusDesk Dashboard.";
       logoutBtn.style.display = "inline-block";
       if (data.user.role === "student") {
         studentModules.style.display = "block";
