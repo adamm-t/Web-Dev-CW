@@ -6,7 +6,10 @@ const signToken = require('../utils/signToken');
 // Register a student using their name, university email and password.
 async function registerUser(req, res) {
     const { username, email, password } = req.body || {};
-    const name = typeof username === 'string' ? username.trim() : '';
+    let name = '';
+    if (typeof username === 'string') {
+        name = username.trim();
+    }
     const cleanEmail = sanitizeInput(email);
 
     if (!name) {

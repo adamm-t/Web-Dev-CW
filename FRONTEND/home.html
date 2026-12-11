@@ -18,31 +18,15 @@
   </header>
 </div>
 <div class="dashboard">
-    <div class="dashboard-welcome">
-      <div>
-        <h2 id="welcomeText">Loading...</h2>
-        <p id="message" class="error"></p>
-      </div>
-    </div>
+    <h2 id="welcomeText">Loading...</h2>
+    <p id="message" class="error"></p>
 
     <!-- Show the student modules after sign-in. -->
     <section id="studentModules" style="display:none">
       <h2>My Modules</h2>
       <p>Choose a module to open its page.</p>
-      <div class="module-list">
-        <div class="module-box">
-          <a href="module.html?name=Digital%20Forensics"><img src="images/forensics.png" alt="Open Digital Forensics"></a>
-          <p>Digital Forensics</p>
-        </div>
-        <div class="module-box">
-          <a href="module.html?name=Web%20Technologies"><img src="images/web.png" alt="Open Web Technologies"></a>
-          <p>Web Technologies</p>
-        </div>
-        <div class="module-box">
-          <a href="module.html?name=Foundations%20of%20Networking"><img src="images/networking.png" alt="Open Foundations of Networking"></a>
-          <p>Foundations of Networking</p>
-        </div>
-      </div>
+      <p id="moduleMessage"></p>
+      <div id="moduleList" class="module-list"></div>
     </section>
 </div>
 
@@ -62,7 +46,10 @@
         window.location.href = "login.html";
         return;
       }
-      if (!res.ok) throw new Error("Could not load account");
+      if (!res.ok) {
+        welcomeText.textContent = "Cannot load account. Please try again.";
+        return;
+      }
 
       const data = await res.json();
       // Use the first part of the student's name in the greeting.
@@ -71,9 +58,56 @@
       logoutBtn.style.display = "inline-block";
       if (data.user.role === "student") {
         studentModules.style.display = "block";
+        loadModules();
       }
     } catch (err) {
       welcomeText.textContent = "Cannot load account. Please try again.";
+    }
+  }
+
+  // Get the modules the signed-in student is enrolled in.
+  async function loadModules() {
+    const moduleList = document.getElementById("moduleList");
+    const moduleMessage = document.getElementById("moduleMessage");
+
+    try {
+      const response = await fetch(API + "/enrolments/my-courses", { credentials: "include" });
+      if (!response.ok) {
+        moduleMessage.textContent = "Could not load your modules.";
+        return;
+      }
+
+      const data = await response.json();
+      if (data.data.length === 0) {
+        moduleMessage.textContent = "You aren't enrolled in any modules yet.";
+        return;
+      }
+
+      // Make one box for each module returned by the backend.
+      for (const module of data.data) {
+        const link = document.createElement("a");
+        let imageName = "";
+
+        // Choose a picture for the three starting modules.
+        if (module.NAME === "Digital Forensics") imageName = "forensics.png";
+        if (module.NAME === "Web Technologies") imageName = "web.png";
+        if (module.NAME === "Foundations of Networking") imageName = "networking.png";
+
+        // Add the module ID and name to the page link.
+        link.className = "module-box";
+        link.href = "module.html?id=" + module.ID + "&name=" + encodeURIComponent(module.NAME);
+        if (imageName) {
+          const image = document.createElement("img");
+          image.src = "images/" + imageName;
+          image.alt = "Open " + module.NAME;
+          link.appendChild(image);
+        }
+        // Show the module name below its picture.
+        link.appendChild(document.createTextNode(module.NAME));
+        moduleList.appendChild(link);
+      }
+    } catch (error) {
+      moduleMessage.textContent = "Could not load your modules.";
     }
   }
 
@@ -81,8 +115,11 @@
   logoutBtn.addEventListener("click", async function () {
     try {
       const res = await fetch(API + "/auth/logout", { method: "POST", credentials: "include" });
-      if (!res.ok) throw new Error("Logout failed");
-      window.location.href = "login.html";
+      if (res.ok) {
+        window.location.href = "login.html";
+      } else {
+        message.textContent = "Could not log out. Please try again.";
+      }
     } catch (err) {
       message.textContent = "Could not log out. Please try again.";
     }

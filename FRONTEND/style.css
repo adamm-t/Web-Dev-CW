@@ -45,6 +45,7 @@ footer {
 .landing {
     text-align: center;
     margin-top: 10px;
+    margin-bottom: 50px;
     font-size: 20px;
 }
 
@@ -52,6 +53,10 @@ footer {
 .landing-page {
     background-color: #faf7f0;
     color: #521c2c;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Show the supplied logo above the login form. */
@@ -89,6 +94,11 @@ footer {
     border: 0;
     padding: 8px 20px;
     font-size: 20px;
+    transition: transform 0.2s;
+}
+
+.login-box button:hover {
+    transform: scale(1.05);
 }
 
 .login-box a {
@@ -103,7 +113,7 @@ footer {
     flex-wrap: wrap;
     justify-content: space-between;
     padding: 25px 8%;
-    margin: 50px -20px -20px;
+    margin-top: auto;
 }
 
 .site-footer div {
@@ -189,14 +199,20 @@ footer {
 }
 
 .module-box {
+    display: block;
     border: 3px solid black;
+    color: #521c2c;
+    text-decoration: none;
     text-align: center;
     margin: 0 15px 15px 0;
     width: 350px;
     max-width: 100%;
+    padding-bottom: 20px;
 }
 
 /* Fit the supplied illustrations inside the module boxes. */
 .module-box img {
     width: 100%;
+    display: block;
+    margin-bottom: 20px;
 }
