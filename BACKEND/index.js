@@ -2,6 +2,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const cors = require('cors');
+const path = require('path');
 
 const userRouter = require('./routes/userRoutes');
 const authRouter = require('./routes/authRoutes');
@@ -37,6 +38,9 @@ app.use('/enrolments', enrolmentRouter);
 app.use('/lecturer-courses', lecturerCourseRouter);
 app.use('/coursework', courseworkRouter);
 app.use('/submissions', submissionRouter);
+
+// Serve the frontend from the same website as the backend.
+app.use(express.static(path.join(__dirname, '../FRONTEND')));
 
 module.exports = {
   app,

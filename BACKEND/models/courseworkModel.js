@@ -60,11 +60,21 @@ async function deleteCoursework(courseworkId, lecturerId) {
     return result.affectedRows;
 }
 
+// Update coursework written by the lecturer for an assigned course.
+async function updateCoursework(courseworkId, lecturerId, title, instructions, deadline) {
+    const query = `UPDATE COURSEWORK SET TITLE = ?, INSTRUCTIONS = ?, DEADLINE = ?
+        WHERE ID = ? AND LECTURER_ID = ? AND COURSE_ID IN
+        (SELECT COURSE_ID FROM COURSE_LECTURERS WHERE LECTURER_ID = ?)`;
+    const [result] = await db.query(query, [title, instructions, deadline, courseworkId, lecturerId, lecturerId]);
+    return result.affectedRows;
+}
+
 module.exports = {
     lecturerHasCourse,
     studentHasCourse,
     createCoursework,
     getCourseworkByCourse,
     getLecturerCoursework,
-    deleteCoursework
+    deleteCoursework,
+    updateCoursework
 };

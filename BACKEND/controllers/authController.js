@@ -3,6 +3,9 @@ const { db } = require('../db');
 const { sanitizeInput, validateStudentEmail, validatePassword } = require('../utils/validators');
 const signToken = require('../utils/signToken');
 
+// Hosted websites use HTTPS, so their login cookies must be secure.
+const secureCookie = process.env.NODE_ENV === 'production';
+
 // Register a student using their name, university email and password.
 async function registerUser(req, res) {
     const { username, email, password } = req.body || {};
@@ -34,7 +37,7 @@ async function registerUser(req, res) {
         const token = signToken(result.insertId, 'student');
         res.cookie('jwt', token, {
             httpOnly: true,
-            secure: false,
+            secure: secureCookie,
             sameSite: 'lax',
             maxAge: 60 * 60 * 1000
         });
@@ -80,7 +83,7 @@ async function loginUser(req, res) {
         await recordLogin('success', req.ip);
         res.cookie('jwt', token, {
             httpOnly: true,
-            secure: false,
+            secure: secureCookie,
             sameSite: 'lax',
             maxAge: 60 * 60 * 1000
         });
@@ -113,7 +116,7 @@ async function getCurrentUser(req, res) {
 
 // Clear the login cookie.
 function logoutUser(req, res) {
-    res.clearCookie('jwt', { httpOnly: true, secure: false, sameSite: 'lax' });
+    res.clearCookie('jwt', { httpOnly: true, secure: secureCookie, sameSite: 'lax' });
     return res.status(200).json({ message: 'User logged out successfully' });
 }
 

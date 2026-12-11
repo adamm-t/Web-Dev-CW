@@ -1,0 +1,8 @@
+{
+  "name": "campus-desk",
+  "version": "1.0.0",
+  "scripts": {
+    "postinstall": "npm --prefix BACKEND ci",
+    "start": "node BACKEND/server.js"
+  }
+}

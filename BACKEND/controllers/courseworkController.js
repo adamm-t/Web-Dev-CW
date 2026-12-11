@@ -109,4 +109,40 @@ async function deleteCoursework(req, res) {
     }
 }
 
-module.exports = { publishCoursework, getCourseworkByCourse, getMyCoursework, deleteCoursework };
+// Let a lecturer edit coursework they wrote for an assigned course.
+async function updateCoursework(req, res) {
+    if (req.user.role !== 'lecturer') {
+        return res.status(403).json({ message: 'Access denied: lecturers only' });
+    }
+    if (!validCourseId(req.params.id)) {
+        return res.status(400).json({ message: 'Enter a valid coursework ID' });
+    }
+
+    const { title, instructions, deadline } = req.body || {};
+    if (typeof title !== 'string' || !title.trim() || title.trim().length > 150) {
+        return res.status(400).json({ message: 'Enter a title of up to 150 characters' });
+    }
+    if (typeof instructions !== 'string' || !instructions.trim() || instructions.trim().length > 10000) {
+        return res.status(400).json({ message: 'Enter valid coursework instructions' });
+    }
+    if (typeof deadline !== 'string' || !deadline.endsWith('Z')) {
+        return res.status(400).json({ message: 'Enter a valid deadline' });
+    }
+    const date = new Date(deadline);
+    if (isNaN(date.getTime())) {
+        return res.status(400).json({ message: 'Enter a valid deadline' });
+    }
+
+    try {
+        const sqlDeadline = date.toISOString().slice(0, 19).replace('T', ' ');
+        const updated = await courseworkModel.updateCoursework(req.params.id, req.user.id, title.trim(), instructions.trim(), sqlDeadline);
+        if (!updated) {
+            return res.status(404).json({ message: 'Coursework not found or access denied' });
+        }
+        return res.status(200).json({ message: 'Coursework updated' });
+    } catch (error) {
+        return res.status(500).json({ message: 'Database error' });
+    }
+}
+
+module.exports = { publishCoursework, getCourseworkByCourse, getMyCoursework, deleteCoursework, updateCoursework };

@@ -1,5 +1,5 @@
 // Load the local settings before starting the server.
-require('dotenv').config();
+require('dotenv').config({ path: __dirname + '/.env' });
 
 const { app } = require('./index.js');
 const { 
@@ -35,8 +35,12 @@ async function startServer() {
     await db.query(createLoginLogTable);
     console.log('Login logs table created or already exists.');
     
-    app.listen(process.env.PORT, process.env.HOSTNAME, () => {
-      console.log(`Server is running at http://${process.env.HOSTNAME}:${process.env.PORT}`);
+    // Railway needs the server to listen on all network addresses.
+    let host = '127.0.0.1';
+    if (process.env.NODE_ENV === 'production') host = '0.0.0.0';
+    const port = process.env.PORT || 5001;
+    app.listen(port, host, () => {
+      console.log(`Server is running on ${host}:${port}`);
     });
   } catch (error) {
     console.error('Error initializing the database:', error);

@@ -4,35 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Module | Campus Desk</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
-<body class="dashboard-page">
-  <!-- Return to the dashboard or sign out. -->
-  <header class="dashboard-header">
-    <a href="home.html"><img class="header-logo" src="images/campus-desk.jpeg" alt="Campus Desk dashboard"></a>
-    <button id="logoutBtn" class="logout-button">
-      <img src="images/logout.png" alt=""> Logout
-    </button>
-  </header>
+<body class="dashboard-page module-page">
+  <!-- The logo and logout button sit over the campus banner. -->
+  <div class="banner-area">
+    <img class="campus-banner" src="images/campus-wide.jpeg" alt="University campus illustration">
+    <header class="dashboard-header banner-header">
+      <a href="home.html"><img class="header-logo" src="images/campus-desk.jpeg" alt="Campus Desk dashboard"></a>
+      <button id="logoutBtn" class="logout-button">
+        <img src="images/logout.png" alt=""> Logout
+      </button>
+    </header>
+  </div>
 
   <main class="dashboard">
     <h1 id="moduleName">Module</h1>
-    <section id="lectureWeek" style="display:none">
+    <section id="lectureWeek" class="week-section" style="display:none">
       <h2>Week 1</h2>
       <a id="lectureLink" download>Lecture 1</a>
     </section>
+    <section class="week-section">
     <h2>Week 2</h2>
     <h3><img class="section-icon" src="images/coursework.png" alt=""> Coursework</h3>
     <!-- Lecturers can publish coursework for their assigned module. -->
     <form id="courseworkForm" style="display:none">
+      <h3 id="formHeading">Create coursework</h3>
       <p><label for="courseworkTitle">Title</label><br><input id="courseworkTitle" type="text"></p>
       <p><label for="courseworkInstructions">Instructions</label><br><textarea id="courseworkInstructions" rows="4" cols="50"></textarea></p>
-      <p><label for="courseworkDeadline">Deadline</label><br><input id="courseworkDeadline" type="datetime-local"></p>
-      <button type="submit">Publish coursework</button>
+      <p><label for="courseworkDeadline">Deadline</label><br><input id="courseworkDeadline" type="datetime-local" step="1"></p>
+      <button id="saveCoursework" type="submit">Publish coursework</button>
+      <button id="cancelEdit" type="button" style="display:none">Cancel edit</button>
       <p id="publishMessage"></p>
     </form>
     <p id="courseworkMessage">Loading coursework...</p>
     <div id="courseworkList"></div>
+    </section>
     <p id="message" class="error"></p>
   </main>
 
@@ -43,6 +50,8 @@
     const name = page.get("name");
     const courseId = page.get("id");
     let userRole = "";
+    let userId = null;
+    let editingId = null;
     if (name) {
       document.getElementById("moduleName").textContent = name;
     }
@@ -58,6 +67,7 @@
         } else {
           const data = await response.json();
           userRole = data.user.role;
+          userId = data.user.id;
           loadCoursework();
         }
       } catch (error) {
@@ -100,6 +110,7 @@
         // Display each coursework item's title, instructions and deadline.
         for (const coursework of data.data) {
           const item = document.createElement("div");
+          item.className = "coursework-item";
           const title = document.createElement("h3");
           const instructions = document.createElement("p");
           const deadline = document.createElement("p");
@@ -153,7 +164,18 @@
             item.appendChild(button);
             item.appendChild(answers);
 
+            // Only the lecturer who wrote it can edit it.
+            if (Number(coursework.LECTURER_ID) === Number(userId)) {
+              const editButton = document.createElement("button");
+              editButton.textContent = "Edit coursework";
+              editButton.addEventListener("click", function () {
+                editCoursework(coursework);
+              });
+              item.appendChild(editButton);
+            }
+
             const removeButton = document.createElement("button");
+            removeButton.className = "remove-button";
             const removeMessage = document.createElement("p");
             removeButton.textContent = "Remove coursework";
             removeButton.addEventListener("click", function () {
@@ -169,7 +191,37 @@
       }
     }
 
-    // Publish a new coursework item for this module.
+    // Fill the same form with the coursework to be edited.
+    function editCoursework(coursework) {
+      editingId = coursework.ID;
+      document.getElementById("courseworkTitle").value = coursework.TITLE;
+      document.getElementById("courseworkInstructions").value = coursework.INSTRUCTIONS;
+      const date = new Date(coursework.DEADLINE);
+      // Convert the saved UTC deadline to the lecturer's local time.
+      const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      document.getElementById("courseworkDeadline").value = localDate.toISOString().slice(0, 19);
+      document.getElementById("formHeading").textContent = "Edit coursework";
+      document.getElementById("saveCoursework").textContent = "Save changes";
+      document.getElementById("cancelEdit").style.display = "inline-block";
+      document.getElementById("publishMessage").textContent = "";
+      document.getElementById("courseworkForm").scrollIntoView();
+    }
+
+    // Return the form to creating new coursework.
+    function resetCourseworkForm() {
+      editingId = null;
+      document.getElementById("courseworkForm").reset();
+      document.getElementById("formHeading").textContent = "Create coursework";
+      document.getElementById("saveCoursework").textContent = "Publish coursework";
+      document.getElementById("cancelEdit").style.display = "none";
+    }
+
+    document.getElementById("cancelEdit").addEventListener("click", function () {
+      resetCourseworkForm();
+      document.getElementById("publishMessage").textContent = "";
+    });
+
+    // Publish new coursework or save changes to existing coursework.
     document.getElementById("courseworkForm").addEventListener("submit", async function (event) {
       event.preventDefault();
       const result = document.getElementById("publishMessage");
@@ -180,8 +232,14 @@
       }
 
       try {
-        const response = await fetch(API + "/coursework", {
-          method: "POST",
+        let url = API + "/coursework";
+        let method = "POST";
+        if (editingId !== null) {
+          url = url + "/" + editingId;
+          method = "PUT";
+        }
+        const response = await fetch(url, {
+          method: method,
           headers: { "Content-Type": "application/json" },
           credentials: "include",
           body: JSON.stringify({
@@ -195,6 +253,7 @@
         const data = await response.json();
         result.textContent = data.message;
         if (response.ok) {
+          resetCourseworkForm();
           document.getElementById("courseworkList").textContent = "";
           loadCoursework();
         }

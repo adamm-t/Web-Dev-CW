@@ -134,6 +134,11 @@ footer {
     box-sizing: border-box;
     object-fit: contain;
     border: 2px solid #521c2c;
+    transition: transform 0.2s;
+}
+
+.header-logo:hover {
+    transform: scale(1.03);
 }
 
 .logout-button {
@@ -144,6 +149,11 @@ footer {
     box-sizing: border-box;
     font-size: 20px;
     padding: 10px 16px;
+    transition: transform 0.2s;
+}
+
+.logout-button:hover {
+    transform: scale(1.03);
 }
 
 .logout-button img {
@@ -213,6 +223,12 @@ footer {
     width: 350px;
     max-width: 100%;
     padding-bottom: 20px;
+    transition: transform 0.2s;
+}
+
+/* Move a module box slightly when the mouse is over it. */
+.module-box:hover {
+    transform: scale(1.03);
 }
 
 /* Fit the supplied illustrations inside the module boxes. */
@@ -221,3 +237,79 @@ footer {
     display: block;
     margin-bottom: 20px;
 }
+
+/* Give each week the same gold style. */
+.module-page .week-section {
+    background-color: #f1e5d1;
+    border-left: 8px solid #d3a84b;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.module-page .week-section h2 {
+    margin-top: 0;
+}
+
+/* Change the lecture link colour on hover. */
+#lectureLink {
+    transition: color 0.2s;
+}
+
+#lectureLink:hover {
+    color: #a17620;
+}
+
+.module-page #courseworkForm {
+    background-color: #faf7f0;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.module-page #courseworkForm h3 {
+    margin-top: 0;
+}
+
+.module-page input,
+.module-page textarea {
+    width: 100%;
+    max-width: 600px;
+    padding: 8px;
+    box-sizing: border-box;
+    font-size: 18px;
+}
+
+.module-page .coursework-item {
+    background-color: #faf7f0;
+    border: 1px solid #bba4a2;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.module-page .coursework-item h3 {
+    margin-top: 0;
+}
+
+.module-page button {
+    background-color: #521c2c;
+    color: white;
+    border: 1px solid #521c2c;
+    padding: 10px 15px;
+    margin: 5px 12px 5px 0;
+    font-size: 16px;
+    transition: transform 0.2s;
+}
+
+.module-page button:hover {
+    transform: scale(1.03);
+}
+
+.module-page .logout-button {
+    background-color: #faf7f0;
+    color: #521c2c;
+}
+
+.module-page .remove-button {
+    background-color: #faf7f0;
+    color: #521c2c;
+}
+
