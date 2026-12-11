@@ -1,34 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Desk</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="container">
-  <form id="loginForm" class="form-card" novalidate>
-    <h2>Login</h2>
-
-    <div class="input-group">
-      <label for="loginEmail">Email</label>
-      <input type="email" id="loginEmail" />
-    </div>
-
-    <div class="input-group">
-      <label for="loginPassword">Password</label>
-      <input type="password" id="loginPassword" />
-    </div>
-
-    <p class="error" id="loginError"></p>
-    <button type="submit">Login</button>
-
-    <p class="switch">No account yet? <a href="signup.html">Sign up</a></p>
-    <p class="switch"><a href="index.html">&larr; Back to home</a></p>
-  </form>
-</div>
-<script src="config.js"></script>
-<script src="login.js"></script>
+<body class="landing-page">
+    <!-- Sign in using an existing student, lecturer or administrator account -->
+    <main class="landing">
+        <img class="campus-logo" src="images/campus-desk.jpeg" alt="Campus Desk logo">
+        <h2>Welcome</h2>
+        <p>Sign in to view your modules and coursework.</p>
+        <div class="login-box">
+            <form id="loginForm" novalidate>
+                <div class="input-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail">
+                </div>
+                <div class="input-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword">
+                </div>
+                <p class="error" id="loginError"></p>
+                <button type="submit">Sign In</button>
+            </form>
+            <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+        </div>
+    </main>
+    <script src="config.js"></script>
+    <script src="login.js"></script>
 </body>
 </html>

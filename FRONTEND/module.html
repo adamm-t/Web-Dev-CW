@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module | Campus Desk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-page">
+  <!-- Return to the dashboard or sign out. -->
+  <header class="dashboard-header">
+    <a href="home.html"><img class="header-logo" src="images/campus-desk.jpeg" alt="Campus Desk dashboard"></a>
+    <button id="logoutBtn" class="logout-button">
+      <img src="images/logout.png" alt=""> Logout
+    </button>
+  </header>
+
+  <main class="dashboard">
+    <h1 id="moduleName">Module</h1>
+    <p>Coursework will appear here.</p>
+    <p id="message" class="error"></p>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    // Show the name of the module that was selected.
+    const page = new URLSearchParams(window.location.search);
+    const name = page.get("name");
+    if (name) {
+      document.getElementById("moduleName").textContent = name;
+    }
+
+    // Check that the user is signed in.
+    async function checkLogin() {
+      try {
+        const response = await fetch(API + "/auth/me", { credentials: "include" });
+        if (response.status === 401) {
+          window.location.href = "login.html";
+        } else if (!response.ok) {
+          document.getElementById("message").textContent = "Could not load your account.";
+        }
+      } catch (error) {
+        document.getElementById("message").textContent = "Could not load your account.";
+      }
+    }
+
+    // Sign out and return to the login page.
+    document.getElementById("logoutBtn").addEventListener("click", async function () {
+      try {
+        const response = await fetch(API + "/auth/logout", { method: "POST", credentials: "include" });
+        if (response.ok) {
+          window.location.href = "login.html";
+        } else {
+          document.getElementById("message").textContent = "Could not log out. Please try again.";
+        }
+      } catch (error) {
+        document.getElementById("message").textContent = "Could not log out. Please try again.";
+      }
+    });
+
+    checkLogin();
+  </script>
+</body>
+</html>
