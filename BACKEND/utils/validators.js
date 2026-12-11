@@ -19,8 +19,8 @@ const validateStudentEmail = (email) => {
 const isStrongPassword = (password) => {
     if (typeof password !== 'string') return false;
 
-    const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-    return passRegex.test(password);
+    // Require at least five characters for the coursework accounts.
+    return password.length >= 5;
 };
 
 const validateRequired = (fields, requiredKeys) => {
@@ -42,7 +42,7 @@ const validateEmail = (email) => {
 const validatePassword = (password) => {
     if (!password) return 'Password is required';
     if (!isStrongPassword(password)) {
-        return 'Password must have 8+ chars, upper, lower, number, and special char';
+        return 'Password must have at least 5 characters';
     }
     return null;
 };

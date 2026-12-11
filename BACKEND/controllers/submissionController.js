@@ -8,15 +8,13 @@ const submitAnswer = async (req, res) => {
 
     const courseworkId = Number(req.params.courseworkId);
     const answer = req.body;
-    const fileName = req.get('X-File-Name');
+    // Keep a simple name for the existing database column.
+    const fileName = 'answer.txt';
     if (!Number.isInteger(courseworkId) || courseworkId < 1) {
         return res.status(400).json({ message: 'Enter a valid coursework ID' });
     }
-    if (!fileName || fileName.length > 255 || !fileName.toLowerCase().endsWith('.txt')) {
-        return res.status(400).json({ message: 'Choose a .txt file' });
-    }
     if (typeof answer !== 'string' || !answer.trim()) {
-        return res.status(400).json({ message: 'The file must contain text' });
+        return res.status(400).json({ message: 'Enter your answer' });
     }
 
     try {

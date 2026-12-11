@@ -16,7 +16,14 @@ const validateUser = (username, email, role) => {
     if (role === 'student') {
         return validateStudentEmail(email);
     }
-    return validateEmail(email);
+
+    // Lecturers and administrators must also use the university domain.
+    const emailError = validateEmail(email.trim());
+    if (emailError) return emailError;
+    if (!email.trim().toLowerCase().endsWith('@abc.edu.eg')) {
+        return 'Use an @abc.edu.eg email address';
+    }
+    return null;
 };
 
 // Show users without sending their password hashes.

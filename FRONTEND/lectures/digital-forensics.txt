@@ -1,0 +1,3 @@
+Digital Forensics - Lecture 1
+
+Introduction to digital evidence and how it is collected.

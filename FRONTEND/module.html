@@ -17,10 +17,14 @@
 
   <main class="dashboard">
     <h1 id="moduleName">Module</h1>
-    <h2><img class="section-icon" src="images/coursework.png" alt=""> Coursework</h2>
+    <section id="lectureWeek" style="display:none">
+      <h2>Week 1</h2>
+      <a id="lectureLink" download>Lecture 1</a>
+    </section>
+    <h2>Week 2</h2>
+    <h3><img class="section-icon" src="images/coursework.png" alt=""> Coursework</h3>
     <p id="courseworkMessage">Loading coursework...</p>
     <div id="courseworkList"></div>
-    <h2><img class="section-icon" src="images/submission.png" alt=""> Submissions</h2>
     <p id="message" class="error"></p>
   </main>
 
@@ -30,6 +34,7 @@
     const page = new URLSearchParams(window.location.search);
     const name = page.get("name");
     const courseId = page.get("id");
+    let userRole = "";
     if (name) {
       document.getElementById("moduleName").textContent = name;
     }
@@ -43,6 +48,8 @@
         } else if (!response.ok) {
           document.getElementById("message").textContent = "Could not load your account.";
         } else {
+          const data = await response.json();
+          userRole = data.user.role;
           loadCoursework();
         }
       } catch (error) {
@@ -71,6 +78,7 @@
         }
 
         const data = await response.json();
+        showLecture();
         if (data.data.length === 0) {
           courseworkMessage.textContent = "No coursework available yet.";
           return;
@@ -92,10 +100,67 @@
           item.appendChild(title);
           item.appendChild(instructions);
           item.appendChild(deadline);
+
+          // Students can write and submit an answer for each task.
+          if (userRole === "student") {
+            const label = document.createElement("p");
+            const icon = document.createElement("img");
+            const answer = document.createElement("textarea");
+            const button = document.createElement("button");
+            const result = document.createElement("p");
+
+            icon.src = "images/submission.png";
+            icon.alt = "";
+            icon.className = "section-icon";
+            label.appendChild(icon);
+            label.appendChild(document.createTextNode(" Your answer"));
+            answer.rows = 8;
+            answer.cols = 50;
+            answer.setAttribute("aria-label", "Your answer for " + coursework.TITLE);
+            button.textContent = "Submit answer";
+            button.addEventListener("click", function () {
+              submitAnswer(coursework.ID, answer.value, result);
+            });
+
+            item.appendChild(label);
+            item.appendChild(answer);
+            item.appendChild(document.createElement("br"));
+            item.appendChild(button);
+            item.appendChild(result);
+          }
           courseworkList.appendChild(item);
         }
       } catch (error) {
         courseworkMessage.textContent = "Could not load coursework for this module.";
+      }
+    }
+
+    // Select the example lecture file for the module.
+    function showLecture() {
+      let file = "";
+      if (name === "Digital Forensics") file = "digital-forensics.txt";
+      if (name === "Web Technologies") file = "web-technologies.txt";
+      if (name === "Foundations of Networking") file = "networking.txt";
+
+      if (file) {
+        document.getElementById("lectureLink").href = "lectures/" + file;
+        document.getElementById("lectureWeek").style.display = "block";
+      }
+    }
+
+    // Send the written answer to the backend.
+    async function submitAnswer(courseworkId, answer, result) {
+      try {
+        const response = await fetch(API + "/submissions/coursework/" + courseworkId, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          credentials: "include",
+          body: answer
+        });
+        const data = await response.json();
+        result.textContent = data.message;
+      } catch (error) {
+        result.textContent = "Could not submit your answer. Please try again.";
       }
     }
 
