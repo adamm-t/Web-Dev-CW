@@ -1,17 +1,17 @@
 const courseModel = require('../models/courseModel');
 
 // Show the administrator all courses.
-const getCourses = async (req, res) => {
+async function getCourses(req, res) {
     try {
         const courses = await courseModel.getCourses();
         return res.status(200).json({ data: courses });
     } catch (error) {
         return res.status(500).json({ message: 'Database error' });
     }
-};
+}
 
 // Check the name and create a course.
-const createCourse = async (req, res) => {
+async function createCourse(req, res) {
     const { name } = req.body;
 
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 150) {
@@ -28,10 +28,10 @@ const createCourse = async (req, res) => {
         }
         return res.status(500).json({ message: 'Database error' });
     }
-};
+}
 
 // Remove a course using its ID.
-const deleteCourse = async (req, res) => {
+async function deleteCourse(req, res) {
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id < 1) {
@@ -47,6 +47,6 @@ const deleteCourse = async (req, res) => {
     } catch (error) {
         return res.status(500).json({ message: 'Database error' });
     }
-};
+}
 
 module.exports = { getCourses, createCourse, deleteCourse };

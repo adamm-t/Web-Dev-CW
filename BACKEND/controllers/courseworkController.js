@@ -1,18 +1,18 @@
 const courseworkModel = require('../models/courseworkModel');
 
 // Check that a course ID is a positive whole number.
-const validCourseId = (value) => {
+function validCourseId(value) {
     const id = Number(value);
     return Number.isSafeInteger(id) && id > 0;
-};
+}
 
 // Publish coursework for a course the lecturer teaches.
-const publishCoursework = async (req, res) => {
+async function publishCoursework(req, res) {
     if (req.user.role !== 'lecturer') {
         return res.status(403).json({ message: 'Access denied: lecturers only' });
     }
 
-    const { courseId, title, instructions, type, deadline } = req.body || {};
+    const { courseId, title, instructions, deadline } = req.body || {};
     if (!validCourseId(courseId)) {
         return res.status(400).json({ message: 'Enter a valid course ID' });
     }
@@ -21,9 +21,6 @@ const publishCoursework = async (req, res) => {
     }
     if (typeof instructions !== 'string' || !instructions.trim() || instructions.trim().length > 10000) {
         return res.status(400).json({ message: 'Enter valid coursework instructions' });
-    }
-    if (type !== 'assignment' && type !== 'project') {
-        return res.status(400).json({ message: 'Type must be assignment or project' });
     }
 
     // Accept deadlines in UTC, such as 2027-01-31T12:00:00Z.
@@ -43,16 +40,16 @@ const publishCoursework = async (req, res) => {
 
         const sqlDeadline = date.toISOString().slice(0, 19).replace('T', ' ');
         const id = await courseworkModel.createCoursework(
-            courseId, req.user.id, title.trim(), instructions.trim(), type, sqlDeadline
+            courseId, req.user.id, title.trim(), instructions.trim(), sqlDeadline
         );
         return res.status(201).json({ message: 'Coursework published', id });
     } catch (error) {
         return res.status(500).json({ message: 'Database error' });
     }
-};
+}
 
 // Show published coursework to students and lecturers with course access.
-const getCourseworkByCourse = async (req, res) => {
+async function getCourseworkByCourse(req, res) {
     const courseId = req.params.courseId;
     if (!validCourseId(courseId)) {
         return res.status(400).json({ message: 'Enter a valid course ID' });
@@ -74,21 +71,7 @@ const getCourseworkByCourse = async (req, res) => {
     } catch (error) {
         return res.status(500).json({ message: 'Database error' });
     }
-};
-
-// Show a lecturer the coursework they published in their assigned courses.
-const getMyCoursework = async (req, res) => {
-    if (req.user.role !== 'lecturer') {
-        return res.status(403).json({ message: 'Access denied: lecturers only' });
-    }
-
-    try {
-        const coursework = await courseworkModel.getLecturerCoursework(req.user.id);
-        return res.status(200).json({ data: coursework });
-    } catch (error) {
-        return res.status(500).json({ message: 'Database error' });
-    }
-};
+}
 
 // Let lecturers remove coursework from their assigned courses.
 async function deleteCoursework(req, res) {
@@ -145,4 +128,4 @@ async function updateCoursework(req, res) {
     }
 }
 
-module.exports = { publishCoursework, getCourseworkByCourse, getMyCoursework, deleteCoursework, updateCoursework };
+module.exports = { publishCoursework, getCourseworkByCourse, deleteCoursework, updateCoursework };

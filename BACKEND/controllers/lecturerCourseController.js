@@ -1,13 +1,13 @@
 const lecturerCourseModel = require('../models/lecturerCourseModel');
 
 // Check that an ID is a positive whole number.
-const validId = (value) => {
+function validId(value) {
     const id = Number(value);
     return Number.isSafeInteger(id) && id > 0;
-};
+}
 
 // Let an administrator assign a lecturer to a course.
-const createAssignment = async (req, res) => {
+async function createAssignment(req, res) {
     const { lecturerId, courseId } = req.body;
 
     if (!validId(lecturerId) || !validId(courseId)) {
@@ -33,10 +33,10 @@ const createAssignment = async (req, res) => {
         }
         return res.status(500).json({ message: 'Database error' });
     }
-};
+}
 
 // Let an administrator remove a lecturer from a course.
-const deleteAssignment = async (req, res) => {
+async function deleteAssignment(req, res) {
     const { lecturerId, courseId } = req.params;
 
     if (!validId(lecturerId) || !validId(courseId)) {
@@ -52,10 +52,10 @@ const deleteAssignment = async (req, res) => {
     } catch (error) {
         return res.status(500).json({ message: 'Database error' });
     }
-};
+}
 
 // Show a lecturer only their own assigned courses.
-const getMyCourses = async (req, res) => {
+async function getMyCourses(req, res) {
     if (req.user.role !== 'lecturer') {
         return res.status(403).json({ message: 'Access denied: lecturers only' });
     }
@@ -66,6 +66,6 @@ const getMyCourses = async (req, res) => {
     } catch (error) {
         return res.status(500).json({ message: 'Database error' });
     }
-};
+}
 
 module.exports = { createAssignment, deleteAssignment, getMyCourses };

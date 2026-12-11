@@ -1,15 +1,13 @@
 const submissionModel = require('../models/submissionModel');
 
 // Let an enrolled student submit or replace an answer before the deadline.
-const submitAnswer = async (req, res) => {
+async function submitAnswer(req, res) {
     if (req.user.role !== 'student') {
         return res.status(403).json({ message: 'Access denied: students only' });
     }
 
     const courseworkId = Number(req.params.courseworkId);
     const answer = req.body;
-    // Keep a simple name for the existing database column.
-    const fileName = 'answer.txt';
     if (!Number.isInteger(courseworkId) || courseworkId < 1) {
         return res.status(400).json({ message: 'Enter a valid coursework ID' });
     }
@@ -30,10 +28,10 @@ const submitAnswer = async (req, res) => {
         // Replace the answer if a submission already exists.
         const existing = await submissionModel.findSubmission(courseworkId, req.user.id);
         if (existing) {
-            await submissionModel.updateSubmission(courseworkId, req.user.id, fileName, answer);
+            await submissionModel.updateSubmission(courseworkId, req.user.id, answer);
             return res.status(200).json({ message: 'Submission updated' });
         }
-        await submissionModel.createSubmission(courseworkId, req.user.id, fileName, answer);
+        await submissionModel.createSubmission(courseworkId, req.user.id, answer);
         return res.status(201).json({ message: 'Submission saved' });
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
@@ -41,10 +39,10 @@ const submitAnswer = async (req, res) => {
         }
         return res.status(500).json({ message: 'Database error' });
     }
-};
+}
 
 // Let an assigned lecturer view the students' answers.
-const getSubmissions = async (req, res) => {
+async function getSubmissions(req, res) {
     if (req.user.role !== 'lecturer') {
         return res.status(403).json({ message: 'Access denied: lecturers only' });
     }
@@ -62,6 +60,6 @@ const getSubmissions = async (req, res) => {
     } catch (error) {
         return res.status(500).json({ message: 'Database error' });
     }
-};
+}
 
 module.exports = { submitAnswer, getSubmissions };
